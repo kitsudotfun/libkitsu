@@ -51,11 +51,8 @@ type Peer struct {
 
 // add a Peer to the ConnectionManager and connects to them
 func (cm *ConnectionManager) addPeer(id PeerID, addr netip.AddrPort) error {
-	for _, peer := range cm.peers {
-		if peer.ID != id {
-			continue
-		}
-
+	_, err := cm.getPeerByID(id)
+	if err == nil {
 		return ErrPeerExists
 	}
 
@@ -64,7 +61,7 @@ func (cm *ConnectionManager) addPeer(id PeerID, addr netip.AddrPort) error {
 	// add to peers so AddPeerMessage can write into its inbox
 	cm.peers = append(cm.peers, &peer)
 
-	err := peer.connect()
+	err = peer.connect()
 	if err != nil {
 		cm.deletePeer(peer.ID)
 		return err
@@ -74,7 +71,6 @@ func (cm *ConnectionManager) addPeer(id PeerID, addr netip.AddrPort) error {
 }
 
 func (cm *ConnectionManager) deletePeer(id PeerID) error {
-	msg := append([]byte(PeerMagic), PeerDisconnect)
 	for i, peer := range cm.peers {
 		if peer.ID != id {
 			continue
@@ -84,7 +80,7 @@ func (cm *ConnectionManager) deletePeer(id PeerID) error {
 
 		close(peer.inbox)
 
-		err := peer.send(msg)
+		err := peer.send(append([]byte(PeerMagic), PeerDisconnect))
 		if err != nil {
 			return err
 		}
@@ -123,7 +119,7 @@ func (p *Peer) addMessage(msg []byte) {
 	select {
 	case p.inbox <- msg:
 	default:
-		_ = <-p.inbox
+		<-p.inbox // toss the oldest
 		p.inbox <- msg
 	}
 }
@@ -152,8 +148,7 @@ func (p *Peer) connect() error {
 			// do nothing, will be handled by prefix check
 		}
 
-		var found bool
-		data, found = bytes.CutPrefix(data, []byte(PeerMagic))
+		data, found := bytes.CutPrefix(data, []byte(PeerMagic))
 		if !found || len(data) < 1 {
 			attempt++
 			continue
@@ -164,7 +159,6 @@ func (p *Peer) connect() error {
 			if data[0] == PeerConnect || data[0] == PeerConnectAck {
 				p.State = ConnectingAck
 				packetType = PeerConnectAck
-				continue
 			}
 		case ConnectingAck:
 			if data[0] == PeerConnectAck {
