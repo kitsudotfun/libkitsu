@@ -127,22 +127,12 @@ func (cm *ConnectionManager) handlePacket(addr netip.AddrPort, data []byte) erro
 	if internal {
 		switch b[0] {
 		case PeerKeepAlive:
-			err = peer.send(append([]byte(PeerMagic), PeerKeepAliveAck))
-			if err != nil {
-				return err
-			}
-
-			return nil
+			return peer.send(append([]byte(PeerMagic), PeerKeepAliveAck))
 		case PeerKeepAliveAck:
 			// nothing to do
 			return nil
 		case PeerDisconnect:
-			err = cm.deletePeer(peer.ID)
-			if err != nil {
-				return err
-			}
-
-			return nil
+			return cm.deletePeer(peer.ID)
 		}
 
 		// other internal messages should be received by AddMessage
@@ -159,12 +149,7 @@ func (cm *ConnectionManager) handleJoinNotify(data []byte) error {
 		return err
 	}
 
-	err = cm.addPeer(notify.ClientID, notify.ClientAddr)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return cm.addPeer(notify.ClientID, notify.ClientAddr)
 }
 
 func (cm *ConnectionManager) GetPeers() []*Peer {

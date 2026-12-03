@@ -10,13 +10,7 @@ var serverData *Server
 
 func IKtServerAnnounce(server Server) error {
 	serverData = &server
-
-	err := sendHeartbeat()
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return sendHeartbeat()
 }
 
 func IKtServerShutdown() error {
@@ -59,13 +53,8 @@ func sendHeartbeat() error {
 
 	serverData.Players = len(cm.GetPeers()) + 1
 
-	err = apiCall("/server/heartbeat", sessionToken, ServerHeartbeatRequest{
+	return apiCall("/server/heartbeat", sessionToken, ServerHeartbeatRequest{
 		Server: *serverData,
 		Token:  attestToken,
 	}, &ServerHeartbeatResponse{})
-	if err != nil {
-		return err
-	}
-
-	return nil
 }

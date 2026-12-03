@@ -77,15 +77,9 @@ func (cm *ConnectionManager) deletePeer(id PeerID) error {
 		}
 
 		cm.peers = slices.Delete(cm.peers, i, i+1)
-
 		close(peer.inbox)
 
-		err := peer.send(append([]byte(PeerMagic), PeerDisconnect))
-		if err != nil {
-			return err
-		}
-
-		return nil
+		return peer.send(append([]byte(PeerMagic), PeerDisconnect))
 	}
 
 	return ErrPeerUnknown
@@ -219,10 +213,5 @@ func (p *Peer) receive(blocking bool) []byte {
 }
 
 func IKtPeerDisconnect(id PeerID) error {
-	err := cm.deletePeer(id)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return cm.deletePeer(id)
 }

@@ -20,12 +20,7 @@ func IKtPeerMsgSend(id PeerID, msg []byte) error {
 		return ErrPeerNotConnected
 	}
 
-	err = peer.send(msg)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return peer.send(msg)
 }
 
 func IKtPeerMsgSendAll(msg []byte) error {
