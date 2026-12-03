@@ -1,8 +1,8 @@
 package main
 
 import (
+	. "github.com/kitsudotfun/kitsunet/internal"
 	. "github.com/kitsudotfun/kyuubi/api/defs"
-	. "github.com/kitsudotfun/libkitsu/internal"
 )
 
 /*

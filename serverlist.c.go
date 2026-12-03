@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"unsafe"
 
-	. "github.com/kitsudotfun/libkitsu/internal"
+	. "github.com/kitsudotfun/kitsunet/internal"
 )
 
 /*

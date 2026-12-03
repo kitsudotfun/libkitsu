@@ -1,4 +1,4 @@
-module github.com/kitsudotfun/libkitsu
+module github.com/kitsudotfun/kitsunet
 
 go 1.26.5
 
